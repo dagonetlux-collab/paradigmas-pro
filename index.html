@@ -1,0 +1,213 @@
+<!DOCTYPE html><html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Paradigmas Científicos - NIVEL DIOS</title><style>
+body{
+margin:0;
+font-family:Arial, sans-serif;
+background:#020617;
+color:#e2e8f0;
+overflow:hidden;
+}
+
+canvas{position:fixed;top:0;left:0;z-index:-2;}
+
+.overlay{
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:radial-gradient(circle at top, rgba(56,189,248,0.15), transparent 60%);
+z-index:-1;
+}
+
+.menu, .game{
+display:none;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.active{display:flex;}
+
+.card{
+width:92%;max-width:780px;
+background:rgba(15,23,42,0.9);
+backdrop-filter:blur(12px);
+padding:22px;
+border-radius:18px;
+box-shadow:0 0 60px rgba(56,189,248,0.25);
+animation:fadeIn 1s;
+}
+
+@keyframes fadeIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+
+h1{margin:0;font-size:24px;}
+p{font-size:15px;min-height:70px;line-height:1.5;}
+
+.img{width:100%;height:220px;object-fit:cover;border-radius:12px;margin-top:10px;}
+
+.btn{
+width:100%;padding:12px;margin-top:10px;border:none;border-radius:10px;
+background:#38bdf8;font-weight:bold;cursor:pointer;transition:.3s;
+}
+.btn:hover{transform:scale(1.03);}
+
+.top{
+display:flex;justify-content:space-between;font-size:13px;color:#94a3b8;
+}
+
+.bar{height:6px;background:#1e293b;border-radius:10px;margin-top:10px;overflow:hidden;}
+.bar-fill{height:100%;width:0;background:#38bdf8;transition:.4s;}
+
+.quiz{
+margin-top:10px;
+}
+
+.choice{
+background:#1e293b;
+margin-top:8px;
+padding:10px;
+border-radius:10px;
+cursor:pointer;
+}
+.choice:hover{background:#334155;}
+
+.fadeText{animation:textFade .6s;}
+@keyframes textFade{from{opacity:0}to{opacity:1}}
+</style></head><body>
+<canvas id="bg"></canvas>
+<div class="overlay"></div><!-- MENU --><div id="menu" class="menu active">
+<div class="card">
+<h1>🧠 Paradigmas Científicos</h1>
+<p>Versión NIVEL DIOS - Experiencia interactiva sobre ciencia y revoluciones del conocimiento.</p>
+<button class="btn" onclick="startGame()">Iniciar simulación</button>
+</div>
+</div><!-- GAME --><div id="game" class="game">
+<div class="card"><div class="top">
+<span id="levelTxt">Nivel 1</span>
+<span>Asistente: Thomas Kuhn IA</span>
+</div><h1 id="title">Inicio de Ciencia Normal</h1><img id="img" class="img" src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5"/><p id="story"></p><div class="bar"><div id="progress" class="bar-fill"></div></div><div id="choices"></div><div class="quiz" id="quiz" style="display:none"></div></div>
+</div><script>
+
+let state={level:1,anomalies:0,knowledge:0,scene:0};
+
+const scenes=[
+{
+t:"Ciencia Normal",
+d:"La ciencia funciona bajo un paradigma establecido de Thomas Kuhn.",img:"https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5"
+},
+{
+t:"Anomalías",
+d:"Los datos comienzan a no encajar en el modelo existente.",img:"https://images.unsplash.com/photo-1509228627152-72ae9ae6848d"
+},
+{
+t:"Crisis",
+d:"La comunidad científica entra en conflicto total.",img:"https://images.unsplash.com/photo-1523966211575-eb4a01e7dd51"
+}
+];
+
+function startGame(){
+document.getElementById("menu").classList.remove("active");
+document.getElementById("game").classList.add("active");
+next();
+}
+
+function type(text){
+let i=0;
+document.getElementById("story").innerHTML="";
+let e=setInterval(()=>{
+if(i<text.length){document.getElementById("story").innerHTML+=text[i++];}
+else clearInterval(e);
+},15);
+}
+
+function updateBar(){
+document.getElementById("progress").style.width=(state.anomalies+state.knowledge)%10*10+"%";
+document.getElementById("levelTxt").innerText="Nivel "+state.level;
+}
+
+function choice(type){
+if(type===0)state.knowledge++;
+else state.anomalies+=2;
+
+if(state.anomalies>3)state.level=2;
+if(state.anomalies>6)state.level=3;
+
+updateBar();
+next();
+}
+
+function next(){
+let s=scenes[Math.min(state.level-1,2)];
+
+document.getElementById("title").innerText=s.t;
+document.getElementById("img").src=s.img;
+type(s.d);
+
+if(state.level>=3)boss();
+else renderChoices();
+}
+
+function renderChoices(){
+let c=document.getElementById("choices");
+c.innerHTML=`
+<button class='btn' onclick='choice(0)'>Seguir paradigma</button>
+<button class='btn' onclick='choice(1)'>Cuestionar paradigma</button>
+`;
+}
+
+function boss(){
+document.getElementById("title").innerText="🔥 BOSS: Crisis de Paradigma";
+type("El sistema colapsa. Debes decidir el futuro del conocimiento humano.");
+
+let c=document.getElementById("choices");
+c.innerHTML=`
+<button class='btn' onclick='ending(1)'>Crear nuevo paradigma</button>
+<button class='btn' onclick='quiz()'>Examen científico</button>
+`;
+}
+
+function quiz(){
+document.getElementById("quiz").style.display="block";
+
+document.getElementById("quiz").innerHTML=`
+<div class='choice' onclick='correct()'>¿Qué propone Thomas Kuhn? → Cambios de paradigmas</div>
+<div class='choice' onclick='wrong()'>→ Ciencia fija</div>
+`;
+}
+
+function correct(){state.knowledge+=3;ending(1);}
+function wrong(){state.anomalies+=3;ending(0);}
+
+function ending(type){
+if(type===1){
+type("FINAL: Revolución del conocimiento. La ciencia evoluciona.");
+}else{
+type("FINAL: Estancamiento. El paradigma muere lentamente.");
+}
+document.getElementById("choices").innerHTML="";
+}
+
+// PARTICLES
+const canvas=document.getElementById("bg");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+let p=[];
+for(let i=0;i<80;i++)p.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height});
+
+function draw(){
+ctx.clearRect(0,0,canvas.width,canvas.height);
+ctx.fillStyle="#38bdf8";
+p.forEach(v=>{
+v.y+=0.4;
+if(v.y>canvas.height)v.y=0;
+ctx.fillRect(v.x,v.y,2,2);
+});
+requestAnimationFrame(draw);
+}
+draw();
+
+</script></body>
+</html>
